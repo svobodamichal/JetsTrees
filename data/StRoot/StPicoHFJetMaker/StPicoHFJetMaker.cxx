@@ -399,6 +399,7 @@ for (int iTow = 0; iTow < 4800; iTow++) { // get btow info
   if (realtowID < 1 || realtowID > 4800)
     continue;
 
+
   if (BadTowerMap[realtowID-1])
     continue;
 
