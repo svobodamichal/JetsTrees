@@ -54,12 +54,12 @@ void compare_calibrations(const char* origFolder, const char* hsFolder,
   if (!output.get() || output->IsZombie()) {
     std::cerr << "Cannot create " << outputPath << std::endl; return;
   }
-  const double radii[]={0.2,0.3,0.4};
+  const double radii[]={0.2,0.3,0.4,0.5,0.6};
   const char* cents[]={"CENT_0_10","MID_20_40","PERI_60_80"};
   const char* labels[]={"0-10%","20-40%","60-80%"};
   const int leads[]={0,5,7,9};
   int made=0, skipped=0;
-  for (int ir=0;ir<3;++ir) for (int ic=0;ic<3;++ic) for (int il=0;il<4;++il) {
+  for (unsigned ir=0;ir<sizeof(radii)/sizeof(radii[0]);++ir) for (int ic=0;ic<3;++ic) for (int il=0;il<4;++il) {
     const TString tag=Form("R%.1f_%s_ptlead%d",radii[ir],cents[ic],leads[il]);
     const TString path=tag+"/"+histKey;
     TH1* a=dynamic_cast<TH1*>(orig->Get(path));
