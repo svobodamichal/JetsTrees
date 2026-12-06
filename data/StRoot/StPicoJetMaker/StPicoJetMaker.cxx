@@ -17,6 +17,7 @@ const char *kMbPrescaleTable =
     StPicoJetMaker::StPicoJetMaker(TString name, StPicoDstMaker *picoMaker,
                                    TString outputBaseFileName)
     : StMaker(name), mPicoDst(NULL), mBField(0.), mOutList(NULL),
+      mEventTrackPtVeto(-1.0f),
       mMakerMode(StPicoJetMaker::kAnalyze), mMcMode(false),
       mOutputTreeName("picoHFtree"), mOutputFileBaseName(outputBaseFileName),
       mPicoDstMaker(picoMaker), mPicoEvent(NULL), mTree(NULL),
@@ -167,7 +168,14 @@ Int_t StPicoJetMaker::Make() {
           if (!trk) continue;
 
           double pTtrack = trk->pMom().Perp();
-          if (pTtrack > 30) return kStOK;  // keep your veto
+          // Whole-event veto, configured independently of the minimum pT
+          // used to select jet constituents. A non-positive value disables it.
+          if (mEventTrackPtVeto > 0.0f && pTtrack > mEventTrackPtVeto) {
+            TH1I* hRecoVetoReason =
+                static_cast<TH1I*>(mOutList->FindObject("hRecoVetoReason"));
+            if (hRecoVetoReason) hRecoVetoReason->Fill(3); // high track
+            return kStOK;
+          }
 
           // Fill "full" distributions BEFORE your track cuts
           double dca = (mPrimVtx - trk->origin()).Mag();

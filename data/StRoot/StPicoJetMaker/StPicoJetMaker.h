@@ -46,6 +46,7 @@ public:
   void setTreeName(const char *tName);
   void setMcMode(bool b);
   void setMakerMode(unsigned short us);
+  void setEventTrackPtVeto(float maxPt);
 
   enum eMakerMode { kAnalyze, kWrite };
 
@@ -77,6 +78,10 @@ protected:
   TTree *mTree; // tree holding output information for further processing
 
   std::vector<unsigned short> mIdxPicoParticles;
+
+  // A positive value rejects the whole event when any reconstructed track
+  // exceeds this pT. This is separate from constituent-level track cuts.
+  float mEventTrackPtVeto;
 
 private:
   void resetEvent();
@@ -123,4 +128,7 @@ inline bool StPicoJetMaker::isMcMode() const { return mMcMode; }
 
 inline void StPicoJetMaker::setMakerMode(unsigned short us) { mMakerMode = us; }
 inline unsigned int StPicoJetMaker::isMakerMode() const { return mMakerMode; }
+inline void StPicoJetMaker::setEventTrackPtVeto(float maxPt) {
+  mEventTrackPtVeto = maxPt;
+}
 #endif

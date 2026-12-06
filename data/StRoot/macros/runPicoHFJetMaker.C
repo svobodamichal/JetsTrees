@@ -156,17 +156,19 @@ void runPicoHFJetMaker(TString inputFile, TString outputFile = "output",
   picoCuts->setCutNHitsFitMin(14);
   picoCuts->setCutNHitsFitnHitsMax(0.52);
   picoCuts->setCutRequireHFT(false);
-  picoCuts->setCutTPCNSigma(30.0);
 
   picoCuts->setCutDcaMin(1.0);
   picoCuts->setCutEta(1);
-  picoCuts->setCutPtRange(0.2, 30.0); // default
-  picoCuts->setCutERange(0.2, 30.0);  //
+  // Minimum-only constituent cut. The upper threshold below vetoes the whole
+  // event instead of silently removing a single high-pT track.
+  picoCuts->setCutPtMin(0.2);
 
   vector<float> R;
   R.push_back(0.2);
   R.push_back(0.3);
   R.push_back(0.4);
+  R.push_back(0.5);
+  R.push_back(0.6);
 
   // TPC setters
 
@@ -174,7 +176,8 @@ void runPicoHFJetMaker(TString inputFile, TString outputFile = "output",
   stPicoHFJetMaker->setR(R);
   stPicoHFJetMaker->setJetPtMin(5); // default
   stPicoHFJetMaker->setCutETmin(0.2);
-  stPicoHFJetMaker->setNJetsRemove(1);
+  stPicoHFJetMaker->setEventTrackPtVeto(30.0);
+  stPicoHFJetMaker->setEventTowerEtVeto(30.0);
   stPicoHFJetMaker->setR_bg(0.3);
   stPicoHFJetMaker->setHadronCorr(1.0);
   stPicoHFJetMaker->setTriggerThreshold(18); //~4.2 GeV is the HT2 threshold = 18 ADC

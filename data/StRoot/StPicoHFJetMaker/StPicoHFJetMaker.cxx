@@ -55,6 +55,7 @@ StPicoHFJetMaker::StPicoHFJetMaker(TString name, StPicoDstMaker *picoMaker,
   mRefmultCorrUtil   = NULL;
   fMcSumPt           = 0.0f;
   fEventId = 0;
+  fEventTowerEtVeto = -1.0f;
 }
 
 
@@ -104,6 +105,15 @@ int StPicoHFJetMaker::InitJets() {
                        800, 0, 800,     // adjust refMult range/binning to your dataset
                        200, 0.0, 200.0  // adjust rho range/binning as needed
                        ));
+
+  TH1I* hRecoVetoReason = new TH1I(
+      "hRecoVetoReason", "Reco event veto summary;status;events", 3, 0.5, 3.5);
+  const char* vetoLabels[3] = {"passed", "high tower", "high track"};
+  for (int i = 1; i <= 3; ++i) {
+    hRecoVetoReason->GetXaxis()->SetBinLabel(i, vetoLabels[i - 1]);
+  }
+  hRecoVetoReason->GetXaxis()->CenterLabels(true);
+  mOutList->Add(hRecoVetoReason);
 
   if (!mIsEmbedding) {
     // Accepted-event QA split by the three analysis centrality classes.
@@ -247,7 +257,8 @@ int StPicoHFJetMaker::MakeJets() {
     }
 
   fMcSumPt = 0.0f; 
-  Bool_t vetoReco = kFALSE; 
+  Bool_t vetoReco = kFALSE;
+  Bool_t highTowerVeto = kFALSE;
   
   TH1D *hcent9 = static_cast<TH1D *>(mOutList->FindObject("hcent9"));
 
@@ -380,11 +391,19 @@ for (int iTow = 0; iTow < 4800; iTow++) { // get btow info
   StPicoBTowHit *towHit = mPicoDst->btowHit(iTow);
   if (!towHit || towHit->isBad())
     continue;
+
+//NumericIndex - Counting from 0 to 4799
+//SoftId - Counting from 1 to 4800
   int realtowID = towHit->numericIndex2SoftId(iTow);
-  if (BadTowerMap[realtowID])
+
+  if (realtowID < 1 || realtowID > 4800)
     continue;
 
-  double towE = GetTowerCalibEnergy(iTow + 1);
+  if (BadTowerMap[realtowID-1])
+    continue;
+
+//  double towE = GetTowerCalibEnergy(iTow + 1);
+  double towE = towHit->energy();
 
   if (doTowErrPlus == true)  towE = towE + 0.038 * towE;
   if (doTowErrMinus == true) towE = towE - 0.038 * towE;
@@ -408,9 +427,10 @@ for (int iTow = 0; iTow < 4800; iTow++) { // get btow info
   if (hTowEtaPhi) hTowEtaPhi->Fill(Toweta, Towphi, fCentralityWeight);
 
 
-  if (ET > 30.0) {
+  if (fEventTowerEtVeto > 0.0f && ET > fEventTowerEtVeto) {
+    highTowerVeto = kTRUE;
     vetoReco = kTRUE;
-    break;   // no need to check further towers
+    continue;
   }
 
   // no clustering if vetoReco; we will check this later
@@ -445,11 +465,6 @@ for (unsigned int i = 0; i < mIdxPicoParticles.size(); i++) {
   const double pT  = p.Perp();
   if (!(pT > 0)) continue;
 
-  if (pT > 30.0) {
-    vetoReco = kTRUE;
-    break;   // no need to look at other tracks
-  }
-
   const float eta = p.PseudoRapidity();
   if (fabs(eta) > 1.0) continue;
   float phi = trk->pMom().Phi();
@@ -477,6 +492,16 @@ for (unsigned int i = 0; i < mIdxPicoParticles.size(); i++) {
 
 } // end loop over primary tracks
 
+TH1I* hRecoVetoReason =
+    static_cast<TH1I*>(mOutList->FindObject("hRecoVetoReason"));
+
+// High-pT tracks are vetoed upstream in StPicoJetMaker before MakeJets().
+// Therefore this local summary only needs to distinguish the tower veto.
+int vetoReasonBin = highTowerVeto ? 2 : 1;
+
+if (hRecoVetoReason)
+  hRecoVetoReason->Fill(vetoReasonBin);
+
 fullTracks.clear();
 
 if (!vetoReco) {
@@ -497,7 +522,7 @@ float rho = 0.0;
 TH2D* hRhoVsRefMult = (TH2D*)mOutList->FindObject("hRhoVsRefMult");
 
 fastjet::JetDefinition jet_def_for_rho(fastjet::kt_algorithm, fRBg);
-nJetsRemove = (c3 == 1 ? 2 : 1);
+const int nJetsRemove = (c3 == 1 ? 2 : 1); // 0–10% central: 2, other accepted classes: 1
 
 fastjet::Selector selector = (!fastjet::SelectorNHardest(nJetsRemove)) *
                              fastjet::SelectorAbsEtaMax(1.0) *

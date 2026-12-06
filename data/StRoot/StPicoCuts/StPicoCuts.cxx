@@ -15,7 +15,6 @@ StPicoCuts::StPicoCuts() : TNamed("PicoCutsBase", "PicoCutsBase"),
   mPtRange[1] = std::numeric_limits<float>::max();
   mDcaMin = std::numeric_limits<float>::lowest();
   mEta = std::numeric_limits<float>::max();
-  mTPCNSigmaMax = std::numeric_limits<float>::max();
 
 }
 
@@ -29,7 +28,6 @@ StPicoCuts::StPicoCuts(const Char_t *name) : TNamed(name, name),
   mPtRange[1] = std::numeric_limits<float>::max();
   mDcaMin = std::numeric_limits<float>::lowest();
   mEta = std::numeric_limits<float>::max();
-  mTPCNSigmaMax = std::numeric_limits<float>::max();
 
 }
 // _________________________________________________________
@@ -171,8 +169,6 @@ bool StPicoCuts::isGoodTrigger(StPicoEvent const * const picoEvent) const {
 bool StPicoCuts::isGoodTrack(StPicoTrack const * const trk) const {
   // -- require at least one hit on every layer of PXL and (IST or SSD).
 
-    //float nSigma = max(max(fabs(trk->nSigmaPion()), fabs(trk->nSigmaKaon())), fabs(trk->nSigmaProton()));
-		float nSigma = min(min(fabs(trk->nSigmaPion()), fabs(trk->nSigmaKaon())), fabs(trk->nSigmaProton()));
     float eta = trk->gMom().PseudoRapidity();
     float dca = (mPrimVtx - trk->origin()).Mag();
 		float pT = trk->gMom().Perp();
@@ -195,22 +191,6 @@ bool StPicoCuts::isGoodPrimaryTrack(StPicoTrack const * const trk) const {
             && pT > mPtRange[0] && pT < mPtRange[1] && fabs(eta) < mEta && dca < mDcaMin);
 
 }
-
-// _________________________________________________________
-bool StPicoCuts::isGoodPrimaryTrackWithNsigma(StPicoTrack const * const trk) const {
-
-    //float nSigma = max(max(fabs(trk->nSigmaPion()), fabs(trk->nSigmaKaon())), fabs(trk->nSigmaProton()));
-    float nSigma = min(min(fabs(trk->nSigmaPion()), fabs(trk->nSigmaKaon())), fabs(trk->nSigmaProton()));
-    float eta = trk->pMom().PseudoRapidity();
-    float dca = (mPrimVtx - trk->origin()).Mag();
-    float pT = trk->pMom().Perp();
-    float nHitsFit = trk->nHitsFit();
-
-    return ((!mRequireHFT || trk->isHFTTrack()) && nHitsFit > mNHitsFitMin && ((float)nHitsFit/(float)trk->nHitsMax()) > mNHitsFitnHitsMax
-            && pT > mPtRange[0] && pT < mPtRange[1] && nSigma <= mTPCNSigmaMax && fabs(eta) < mEta && dca < mDcaMin);
-
-}
-
 
 // _________________________________________________________
 bool StPicoCuts::isGoodTowHit(StPicoBTowHit const * const towHit) const {

@@ -87,9 +87,9 @@ public:
   
   void setR_bg(float fR_bg);
   
-  void setNJetsRemove(int nJetsRemove);
   void setJetPtMin(float jetPtMin);
   void setCutETmin(float min);
+  void setEventTowerEtVeto(float maxEt);
   void setMcJetType(unsigned int us);
   
   void setTriggerThreshold(float fTrgthresh);
@@ -141,7 +141,6 @@ private:
 
   std::vector<double> fAcuts;  // minimum jet area per R
 
-  int nJetsRemove;
   unsigned int mMcJetType;
   StRefMultCorr *mRefmultCorrUtil;
 
@@ -155,6 +154,7 @@ private:
   float maxdcazhadroncorr;
   
   float fETmincut;
+  float fEventTowerEtVeto;
 
   const double mBarrelRadius = 225.405;
 
@@ -210,10 +210,6 @@ inline void StPicoHFJetMaker::setGhostMaxrap(float fGhostMaxrap) {
   StPicoHFJetMaker::fGhostMaxrap = fGhostMaxrap;
 }
 
-inline void StPicoHFJetMaker::setNJetsRemove(int nJetsRemove) {
-  StPicoHFJetMaker::nJetsRemove = nJetsRemove;
-}
-
 inline void StPicoHFJetMaker::setJetPtMin(float jetPtMin) {
   StPicoHFJetMaker::fJetPtMin = jetPtMin;
 }
@@ -235,6 +231,10 @@ inline void StPicoHFJetMaker::setMaxDcaZHadronCorr(float max) {
 }
 
 inline void StPicoHFJetMaker::setCutETmin(float min) { fETmincut = min; }
+
+inline void StPicoHFJetMaker::setEventTowerEtVeto(float maxEt) {
+  fEventTowerEtVeto = maxEt;
+}
 
 inline void StPicoHFJetMaker::setTriggerThreshold(float trgthresh) {
   fTrgthresh = trgthresh;

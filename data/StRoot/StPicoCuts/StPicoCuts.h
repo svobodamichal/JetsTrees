@@ -46,7 +46,6 @@ class StPicoCuts : public TNamed
   bool isGoodTrigger(StPicoEvent const * const picoEvent) const;
   bool isGoodTrack(StPicoTrack const * const trk) const;
   bool isGoodPrimaryTrack(StPicoTrack const * const trk) const;
-  bool isGoodPrimaryTrackWithNsigma(StPicoTrack const * const trk) const;
 
     bool isGoodTowHit(StPicoBTowHit const * const towHit) const;
 
@@ -74,10 +73,10 @@ class StPicoCuts : public TNamed
 
   void setCutPtRange(float min, float max);
   void setCutERange(float min, float max);
+  void setCutPtMin(float min);
 
   void setCutRefMult(float min, float max);
   void setCutDcaMin(float min);
-  void setCutTPCNSigma(float f);
   void setCutEta(float f);
 
   float getCutEta();
@@ -126,9 +125,7 @@ private:
   // -- dca to primary vertex
   float mDcaMin;
 
-  float mTPCNSigmaMax;
-
-  ClassDef(StPicoCuts,1)
+  ClassDef(StPicoCuts,2)
 };
 
 inline void StPicoCuts::setBadRunListFileName(const char* fileName) { mBadRunListFileName = fileName; }
@@ -144,9 +141,12 @@ inline void StPicoCuts::setCutNHitsFitnHitsMax(float f)   { mNHitsFitnHitsMax = 
 
 inline void StPicoCuts::setCutPtRange(float min, float max)            { mPtRange[0] = min; mPtRange[1] = max; }
 inline void StPicoCuts::setCutERange(float min, float max)            { mERangeMin = min; mERangeMax = max; }
+inline void StPicoCuts::setCutPtMin(float min) {
+  mPtRange[0] = min;
+  mPtRange[1] = std::numeric_limits<float>::max();
+}
 
 inline void StPicoCuts::setCutDcaMin(float min)                        { mDcaMin = min; }
-inline void StPicoCuts::setCutTPCNSigma(float f)                       { mTPCNSigmaMax = f; }
 inline void StPicoCuts::setCutEta(float f)                           { mEta = f; }
 inline void StPicoCuts::setCutRefMult(float min, float max)          { mRefMultMin = min; mRefMultMax = max; }
 
