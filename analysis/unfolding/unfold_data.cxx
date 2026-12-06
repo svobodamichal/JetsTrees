@@ -45,7 +45,7 @@ static const double bin_truth_edges[nbins_truth+1] = {
 static const vector<string> kCentralities =
   {"CENT_0_10", "MID_20_40", "PERI_60_80"};
 static const vector<string> kRadii =
-  {"R0.2", "R0.3", "R0.4"};
+  {"R0.2", "R0.3", "R0.4", "R0.5", "R0.6"};
 
 // pt_lead cuts (same as in closure)
 static const double kPtLeadCuts[] = {0.0, 5.0, 7.0, 9.0};
@@ -254,6 +254,7 @@ void unfold_data(const char* dataFileHT,
   // loop R, centrality, ptlead
   for (size_t iR = 0; iR < kRadii.size(); ++iR) {
     const string R = kRadii[iR];
+    if (!fData->GetDirectory(R.c_str())) continue;
 
     // choose area cut from R
     double Rval = 0.0;

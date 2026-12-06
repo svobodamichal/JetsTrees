@@ -15,8 +15,8 @@
 
 using std::string;
 
-static const int kNRadii = 3;
-static const char* kRadii[kNRadii] = {"R0.2", "R0.3", "R0.4"};
+static const int kNRadii = 5;
+static const char* kRadii[kNRadii] = {"R0.2", "R0.3", "R0.4", "R0.5", "R0.6"};
 
 static const int kNCentralities = 3;
 static const char* kCentralities[kNCentralities] = {

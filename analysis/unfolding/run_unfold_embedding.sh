@@ -6,10 +6,10 @@ set -euo pipefail
 ########################
 
 # Directory where *this* script lives (analysis/unfolding)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 # JetsTrees base (two levels up)
-BASE="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+BASE="$(cd "${SCRIPT_DIR}/../.." && pwd -P)"
 
 # Files relative to this structure
 SIF="${SCRIPT_DIR}/roounfold.sif"              # analysis/unfolding/roounfold.sif
@@ -57,11 +57,18 @@ echo "----------------------------------------"
 
 mkdir -p "$OUT_DIR"
 
+# Pass physical paths to the container. On the host /gpfs01 is a symlink to
+# /gpfs/mnt/gpfs01, but only the latter is bound below, so logical /gpfs01
+# paths are not visible inside the container.
+INPUT="$(readlink -f "$INPUT")"
+OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
+
 ########################
 # Run inside container
 ########################
 
-apptainer exec -e -B /gpfs01 \
+apptainer exec -e \
+  -B /gpfs/mnt/gpfs01 \
   "$SIF" \
   root -l -b <<EOF
 gSystem->Load("libRooUnfold");

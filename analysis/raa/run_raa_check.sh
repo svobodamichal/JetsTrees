@@ -6,24 +6,31 @@ set -euo pipefail
 # Run from anywhere: bash analysis/raa/run_raa_check.sh
 # ------------------------------------------------------------
 
-# Project locations on the host.
+# Project locations. Define paths within the project only once, then expand
+# them for the host and container filesystems below.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 BASE="$(cd "${SCRIPT_DIR}/../.." && pwd -P)"
 SIF="${BASE}/analysis/unfolding/roounfold.sif"
-MACRO="${BASE}/analysis/raa/raa_check.cxx"
-INPUT="${BASE}/analysis/unfolding/out_data_OrigCalib/unfolded_data.root"
-PP_DIR="${BASE}/analysis/pp_reference"
-OUT_DIR="${BASE}/analysis/raa/out_raa"
+
+MACRO_REL="analysis/raa/raa_check.cxx"
+INPUT_REL="analysis/unfolding/out_data/unfolded_data.root"
+PP_DIR_REL="analysis/pp_reference"
+OUT_DIR_REL="analysis/raa/out_raa"
+
+MACRO="${BASE}/${MACRO_REL}"
+INPUT="${BASE}/${INPUT_REL}"
+PP_DIR="${BASE}/${PP_DIR_REL}"
+OUT_DIR="${BASE}/${OUT_DIR_REL}"
 
 # Plot settings.
 MIN_PLOT_PT="5.0"
 
 # The same project directory, as seen inside the container.
 CONTAINER_BASE="/work/JetsTrees"
-C_MACRO="${CONTAINER_BASE}/analysis/raa/raa_check.cxx"
-C_INPUT="${CONTAINER_BASE}/analysis/unfolding/out_data_OrigCalib/unfolded_data.root"
-C_PP_DIR="${CONTAINER_BASE}/analysis/pp_reference"
-C_OUT_DIR="${CONTAINER_BASE}/analysis/raa/out_raa"
+C_MACRO="${CONTAINER_BASE}/${MACRO_REL}"
+C_INPUT="${CONTAINER_BASE}/${INPUT_REL}"
+C_PP_DIR="${CONTAINER_BASE}/${PP_DIR_REL}"
+C_OUT_DIR="${CONTAINER_BASE}/${OUT_DIR_REL}"
 
 # Check required inputs before starting ROOT.
 for file in "${SIF}" "${MACRO}" "${INPUT}"; do

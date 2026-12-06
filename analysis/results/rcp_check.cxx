@@ -41,7 +41,7 @@ static const double NcollErr_0_10 = 28.0;
 static const double Ncoll_60_80 = 21.0;
 static const double NcollErr_60_80 = 9.0;
 
-static const vector<string> kRadii = {"R0.2", "R0.3", "R0.4"};
+static const vector<string> kRadii = {"R0.2", "R0.3", "R0.4", "R0.5", "R0.6"};
 static const double kPtLeadCuts[] = {0.0, 5.0, 7.0, 9.0};
 static const int    kNPtLeadCuts  = sizeof(kPtLeadCuts)/sizeof(kPtLeadCuts[0]);
 
@@ -196,7 +196,7 @@ void rcp_check(const char* unfoldedFile,
   TFile* fin = TFile::Open(unfoldedFile, "READ");
   if (!fin || fin->IsZombie()) {
     cout << "[error] cannot open input: " << unfoldedFile << endl;
-    return;
+    gSystem->Exit(2);
   }
 
   const string outRoot = string(outDir) + "/rcp.root";
@@ -204,7 +204,7 @@ void rcp_check(const char* unfoldedFile,
   if (!fout || fout->IsZombie()) {
     cout << "[error] cannot create output: " << outRoot << endl;
     fin->Close(); delete fin;
-    return;
+    gSystem->Exit(3);
   }
 
   cout << "\n=== R_CP quick check ===\n";

@@ -5,8 +5,8 @@ set -euo pipefail
 # Configuration
 ########################
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+BASE="$(cd "${SCRIPT_DIR}/../.." && pwd -P)"
 
 # reuse the same container you already have in unfolding/
 SIF="${BASE}/analysis/unfolding/roounfold.sif"
@@ -55,11 +55,18 @@ echo "----------------------------------------"
 
 mkdir -p "$OUT_DIR"
 
+# Pass physical paths to the container. On the host /gpfs01 is a symlink to
+# /gpfs/mnt/gpfs01, but only the latter is bound below.
+INPUT="$(readlink -f "$INPUT")"
+OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
+
 ########################
 # Run inside container
 ########################
 
-apptainer exec -e -B /gpfs01 \
+# SCRIPT_DIR/BASE resolve to the canonical /gpfs/mnt/gpfs01 path.
+# Bind that exact path so ROOT can see INPUT and write OUT_DIR.
+apptainer exec -e -B /gpfs/mnt/gpfs01 \
   "$SIF" \
   root -l -b <<EOF
 gSystem->Load("libRooUnfold");

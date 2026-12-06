@@ -23,7 +23,7 @@ const double CUT_AREA_02 = 0.07;  // R = 0.2
 const double CUT_AREA_03 = 0.20;  // R = 0.3
 const double CUT_AREA_04 = 0.40;  // R = 0.4
 const double CUT_NEUTRAL_FRACTION = 0.95;
-const double RECO_DUMMY_CUT = -500.0;  // your dummy threshold
+const double RECO_DUMMY_CUT = -500.0;  // dummy threshold
 
 // pTlead thresholds
 const int    N_LEAD = 4;
@@ -37,7 +37,8 @@ double areaMinForR(double R) {
 }
 
 void make_hists_data(const char *infile  = "data_merged.root",
-                     const char *outfile = "hists_data.root")
+                     const char *outfile = "hists_data.root",
+                     bool useCentralityWeights = true)
 {
   TH1::SetDefaultSumw2(kTRUE);
   gStyle->SetOptStat(0);
@@ -62,6 +63,7 @@ void make_hists_data(const char *infile  = "data_merged.root",
 
   std::cout << "Input : " << infile  << std::endl;
   std::cout << "Output: " << outfile << std::endl;
+  std::cout << "Counts: " << (useCentralityWeights ? "centrality weighted" : "raw (weight = 1)") << std::endl;
 
   // Loop over R directories: R0.2, R0.3, R0.4, ...
   TIter nextR(fin->GetListOfKeys());
@@ -177,7 +179,7 @@ void make_hists_data(const char *infile  = "data_merged.root",
         tree->GetEntry(i);
 
         // weight (data: no xsecWeight; use centralityWeight if present, else 1)
-        double w = HAS_CENT_WEIGHT ? (double)centralityWeight : 1.0;
+        double w = (useCentralityWeights && HAS_CENT_WEIGHT) ? (double)centralityWeight : 1.0;
 
         bool haveReco = (reco_pt > (Float_t)RECO_DUMMY_CUT);
         if (!haveReco) continue;

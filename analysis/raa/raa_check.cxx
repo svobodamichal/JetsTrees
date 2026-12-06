@@ -32,7 +32,7 @@ const Cent cents[] = {
   {"CENT_0_10",  "0-10%",  22.8, 1.6},
   {"PERI_60_80", "60-80%", 0.49, 0.14}
 };
-const double radii[] = {0.2, 0.3, 0.4};
+const double radii[] = {0.2, 0.3, 0.4, 0.5, 0.6};
 void ensure(const TString& s) { gSystem->mkdir(s.Data(), true); }
 bool IsFinite(double x) { return TMath::Finite(x); }
 TH1D* copyAsTH1D(const TH1* src, const TString& name) {
@@ -76,7 +76,7 @@ void raa_check(const char* unfoldedFile,
   int nSuccess=0;
   const int nCents = sizeof(cents)/sizeof(cents[0]);
 
-  for (int iR=0; iR<3; ++iR) {
+  for (unsigned iR=0; iR<sizeof(radii)/sizeof(radii[0]); ++iR) {
     const double R=radii[iR];
     TString rtag=Form("R%.1f",R);
     TString ppPath=Form("%s/xsec_R%.1f_noUE_mb_jp1.root",ppDir,R);

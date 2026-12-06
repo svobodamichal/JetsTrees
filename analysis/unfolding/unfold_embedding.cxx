@@ -35,8 +35,7 @@ static const int    kNPtLeadCuts  = sizeof(kPtLeadCuts)/sizeof(kPtLeadCuts[0]);
 static const double kMinSignif = std::sqrt(10.0);  // content/error > sqrt(10)
 static const bool   kSavePtHatDebug = true;
 
-static const int kFirstPtHatBinToUse = 0;  // if == 2; ignore pThat bins 0 and 1  
-static const int kFirstPtHatBinForResponse = 2;
+static const int kFirstPtHatBinToUse = 2;  // if == 2; ignore pThat bins 0 and 1  
 
 // measured & truth binning
 static const int nbins_meas = 24;
@@ -66,7 +65,7 @@ static TString NiceCentLabel(const std::string& centToken)
 }
 
 static const vector<string> kRadii =
-  {"R0.2", "R0.3", "R0.4"};
+  {"R0.2", "R0.3", "R0.4", "R0.5", "R0.6"};
 
 // ---- pThat bins (upper edges) and xsec weights (same order) ----
 static const int kNPthatBins = 11;
@@ -152,6 +151,7 @@ void unfold_embedding(const char* inputFile,
   // loop R, centrality, ptlead
   for (size_t iR = 0; iR < kRadii.size(); ++iR) {
     const string R = kRadii[iR];
+    if (!fin->GetDirectory(R.c_str())) continue;
 
     // parse numeric R to choose area cut
     double Rval = 0.0;
@@ -517,35 +517,26 @@ void unfold_embedding(const char* inputFile,
         }
 
         // ---- response full/train (keep only accepted truth columns) ----
-        // For this test, pThat bins 0 and 1 are kept in truth/measured,
-        // but are NOT used to construct the response matrix.
-        if (ip >= kFirstPtHatBinForResponse) {
+        for (int ix = 1; ix <= nbins_meas; ++ix) {
+          for (int jy = 1; jy <= nbins_truth; ++jy) {
+            if (!validTruthBin[ip][jy]) continue;
 
-          for (int ix = 1; ix <= nbins_meas; ++ix) {
-            for (int jy = 1; jy <= nbins_truth; ++jy) {
-              if (!validTruthBin[ip][jy]) continue;
+            {
+              const double oldC = hRespFull->GetBinContent(ix, jy);
+              const double oldE = hRespFull->GetBinError(ix, jy);
+              const double addC = xw * hRespFull_ptHat[ip]->GetBinContent(ix, jy);
+              const double addE = xw * hRespFull_ptHat[ip]->GetBinError(ix, jy);
+              hRespFull->SetBinContent(ix, jy, oldC + addC);
+              hRespFull->SetBinError(ix, jy, std::sqrt(oldE*oldE + addE*addE));
+            }
 
-              {
-                const double oldC = hRespFull->GetBinContent(ix, jy);
-                const double oldE = hRespFull->GetBinError(ix, jy);
-                const double addC = xw * hRespFull_ptHat[ip]->GetBinContent(ix, jy);
-                const double addE = xw * hRespFull_ptHat[ip]->GetBinError(ix, jy);
-
-                hRespFull->SetBinContent(ix, jy, oldC + addC);
-                hRespFull->SetBinError(ix, jy,
-                                      std::sqrt(oldE*oldE + addE*addE));
-              }
-
-              {
-                const double oldC = hRespTrain->GetBinContent(ix, jy);
-                const double oldE = hRespTrain->GetBinError(ix, jy);
-                const double addC = xw * hRespTrain_ptHat[ip]->GetBinContent(ix, jy);
-                const double addE = xw * hRespTrain_ptHat[ip]->GetBinError(ix, jy);
-
-                hRespTrain->SetBinContent(ix, jy, oldC + addC);
-                hRespTrain->SetBinError(ix, jy,
-                                      std::sqrt(oldE*oldE + addE*addE));
-              }
+            {
+              const double oldC = hRespTrain->GetBinContent(ix, jy);
+              const double oldE = hRespTrain->GetBinError(ix, jy);
+              const double addC = xw * hRespTrain_ptHat[ip]->GetBinContent(ix, jy);
+              const double addE = xw * hRespTrain_ptHat[ip]->GetBinError(ix, jy);
+              hRespTrain->SetBinContent(ix, jy, oldC + addC);
+              hRespTrain->SetBinError(ix, jy, std::sqrt(oldE*oldE + addE*addE));
             }
           }
         }

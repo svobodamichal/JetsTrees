@@ -210,24 +210,24 @@ void make_nef_overlays_from_root(const char* infile = "nef_inputs.root")
   std::cout << "Found " << cents.size() << " centralities:\n";
   for (size_t i = 0; i < cents.size(); ++i) std::cout << "  " << cents[i] << "\n";
 
-  const char* Rnames[3] = {"R0.2", "R0.3", "R0.4"};
-  const int   cols[3]   = {kBlack, kBlue+1, kGreen+2};
+  const int nRadii = 5;
+  const char* Rnames[nRadii] = {"R0.2", "R0.3", "R0.4", "R0.5", "R0.6"};
+  const int cols[nRadii] = {kBlack, kBlue+1, kGreen+2, kRed+1, kMagenta+1};
 
   // Make overlays in CURRENT directory
   for (size_t ic = 0; ic < cents.size(); ++ic) {
     const std::string& cname = cents[ic];
     const TString centLabel  = CentralityLabelFromDir(cname);
 
-    TH1D* h[3] = {0,0,0};
-    for (int ir = 0; ir < 3; ++ir) {
+    TH1D* h[nRadii] = {0};
+    int first = -1;
+    for (int ir = 0; ir < nRadii; ++ir) {
       h[ir] = GetNEFClone(fin, Rnames[ir], cname.c_str());
-      if (h[ir]) NormalizeProb(h[ir]);
+      if (!h[ir]) continue;
+      NormalizeProb(h[ir]);
+      if (first < 0) first = ir;
     }
-
-    if (!h[0] && !h[1] && !h[2]) {
-      for (int ir = 0; ir < 3; ++ir) delete h[ir];
-      continue;
-    }
+    if (first < 0) continue;
 
     TCanvas* c = new TCanvas(Form("c_nef_%s", cname.c_str()), "", 800, 600);
     c->SetLeftMargin(0.15);
@@ -238,8 +238,8 @@ void make_nef_overlays_from_root(const char* infile = "nef_inputs.root")
     c->SetTickx(0);
     c->SetTicky(0);
 
-    TH1D* href = h[0] ? h[0] : (h[1] ? h[1] : h[2]);
-    href->SetLineColor(cols[0]);
+    TH1D* href = h[first];
+    href->SetLineColor(cols[first]);
     href->SetLineWidth(2);
     href->GetXaxis()->SetTitle("NEF (-)");
     href->GetYaxis()->SetTitle("Probability (a.u.)");
@@ -249,7 +249,7 @@ void make_nef_overlays_from_root(const char* infile = "nef_inputs.root")
     if (minPos > 0) href->SetMinimum(0.5 * minPos);
     href->Draw("HIST");
 
-    for (int ir = 0; ir < 3; ++ir) {
+    for (int ir = 0; ir < nRadii; ++ir) {
       if (!h[ir] || h[ir] == href) continue;
       h[ir]->SetLineColor(cols[ir]);
       h[ir]->SetLineWidth(2);
@@ -264,7 +264,7 @@ void make_nef_overlays_from_root(const char* infile = "nef_inputs.root")
     leg->SetFillStyle(0);
     leg->SetTextFont(42);
     leg->SetTextSize(0.035);
-    for (int ir = 0; ir < 3; ++ir) {
+    for (int ir = 0; ir < nRadii; ++ir) {
       if (h[ir]) leg->AddEntry(h[ir], Rnames[ir], "l");
     }
     leg->Draw();
@@ -277,7 +277,7 @@ void make_nef_overlays_from_root(const char* infile = "nef_inputs.root")
 
     delete leg;
     delete c;
-    for (int ir = 0; ir < 3; ++ir) delete h[ir];
+    for (int ir = 0; ir < nRadii; ++ir) delete h[ir];
   }
 
   fin->Close();

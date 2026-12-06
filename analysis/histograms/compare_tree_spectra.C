@@ -21,8 +21,7 @@ const double CUT_AREA_04 = 0.40;
 const double CUT_NEUTRAL_FRACTION = 0.95;
 const double RECO_DUMMY_CUT = -500.0;
 
-const int N_R = 3;
-const double RVALS[N_R] = {0.2, 0.3, 0.4};
+const double RVALS[] = {0.2, 0.3, 0.4, 0.5, 0.6};
 
 const int N_CENT = 3;
 const char* CENTS[N_CENT] = {
@@ -179,7 +178,7 @@ void compare_tree_spectra(const char* treeDir = "../../trees",
   TString dataPath;
   dataPath.Form("%s/%s", treeDir, dataFile);
 
-  for (int ir = 0; ir < N_R; ++ir) {
+  for (unsigned ir = 0; ir < sizeof(RVALS)/sizeof(RVALS[0]); ++ir) {
     const double R = RVALS[ir];
 
     for (int ic = 0; ic < N_CENT; ++ic) {

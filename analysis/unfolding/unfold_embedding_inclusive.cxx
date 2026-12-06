@@ -65,7 +65,7 @@ static TString NiceCentLabel(const std::string& centToken)
 }
 
 static const vector<string> kRadii =
-  {"R0.2", "R0.3", "R0.4"};
+  {"R0.2", "R0.3", "R0.4", "R0.5", "R0.6"};
 
 // ---- pThat bins (upper edges) and xsec weights (same order) ----
 static const int kNPthatBins = 11;
@@ -151,6 +151,7 @@ void unfold_embedding_inclusive(const char* inputFile,
   // loop R, centrality, ptlead
   for (size_t iR = 0; iR < kRadii.size(); ++iR) {
     const string R = kRadii[iR];
+    if (!fin->GetDirectory(R.c_str())) continue;
 
     // parse numeric R to choose area cut
     double Rval = 0.0;
